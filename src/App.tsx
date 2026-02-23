@@ -10,6 +10,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="*" element={<Navigate to="/login" replace />} />
         <Route path={ROUTES.PUBLIC.INDEX} element={<Navigate to="/login" />} />
         <Route path={ROUTES.PUBLIC.LOGIN} element={<LoginPage />} />
 

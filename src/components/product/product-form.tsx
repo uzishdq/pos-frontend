@@ -101,7 +101,7 @@ function ProductForm() {
   );
 }
 
-function DialogAction({ value }: TDialog) {
+function DialogAction({ value }: Readonly<TDialog>) {
   const form = useForm<z.infer<typeof UpdateOrDeleteProductSchema>>({
     resolver: zodResolver(UpdateOrDeleteProductSchema),
     defaultValues: {
@@ -115,7 +115,16 @@ function DialogAction({ value }: TDialog) {
   async function onSubmit(values: z.infer<typeof UpdateOrDeleteProductSchema>) {
     try {
       const res = await http.put("/products/update", values);
+      toast.success(res.data.message);
+      form.reset();
+    } catch (err: unknown) {
+      toast.error("Gagal: " + getErrorMessage(err));
+    }
+  }
 
+  async function onDelete(values: z.infer<typeof UpdateOrDeleteProductSchema>) {
+    try {
+      const res = await http.put("/products/delete", values);
       toast.success(res.data.message);
       form.reset();
     } catch (err: unknown) {
@@ -135,9 +144,8 @@ function DialogAction({ value }: TDialog) {
         <DialogHeader>
           <DialogTitle>Options Product</DialogTitle>
           <DialogDescription>
-            Mohon tinjau pengajuan pinjaman ini. Jika sesuai dengan kebijakan,
-            Anda dapat memilih Accept untuk menyetujui atau Reject untuk
-            menolak.
+            Anda dapat memilih update untuk update data atau delete untuk
+            menghapusnya.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -174,6 +182,22 @@ function DialogAction({ value }: TDialog) {
               className="w-full"
             >
               {form.formState.isSubmitting ? "Loading..." : "Update"}
+            </Button>
+
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() =>
+                onDelete({
+                  id: value.id,
+                  name: value.name,
+                  price: value.price,
+                })
+              }
+              disabled={form.formState.isSubmitting}
+              className="w-full"
+            >
+              {form.formState.isSubmitting ? "Loading..." : "Delete"}
             </Button>
           </form>
         </Form>
